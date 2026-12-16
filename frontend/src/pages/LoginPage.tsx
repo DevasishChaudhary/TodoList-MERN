@@ -1,70 +1,102 @@
-import { useState } from "react"
-import { useAuth } from "../context/AuthContext";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { FaClipboardList, FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import { login } from "../services/auth.service";
+import { useAuth } from "../context/AuthContext";
 
 const LoginPage = () => {
+  const { setUser, setToken } = useAuth(); //get setUser and setToken from context
+  const navigate = useNavigate();
 
-    const {setUser, setToken}= useAuth(); //get setUser and setToken from context
-    const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    //form state
-    const [email, setEmail]= useState("");
-    const [password, setPassword]= useState("");
-    const [error, setError]= useState("");
-    const [loading, setLoading]= useState(false);
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); // prevent page refresh
+    setLoading(true);
+    setError("");
 
-    //handle form submit 
-    const handleSubmit =async (e: React.FormEvent<HTMLFormElement>)=>{
-
-        e.preventDefault(); // prevent page refresh
-        setLoading(true);
-        setError("");
-
-        try {
-            const response= await login({email, password}); //call service
-
-            setUser(response.data.user); // store user in contetxt
-            setToken(response.data.token); //store token in context
-
-            navigate("/todos"); //redirect to todos page
-
-
-        } catch (error:any) {
-            setError(error.response?.data?.message || "Login Failed")
-        }finally{
-            setLoading(false);
-        };
-    };
+    try {
+      const response = await login({ email, password }); //call service
+      setUser(response.data.user); // store user in contetxt
+      setToken(response.data.token); // store token in contetxt
+      navigate("/todos");  //redirect to todos page
+    } catch (error: any) {
+      setError(error.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div>
-        <h1>Login</h1>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 px-4">
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-purple-600 text-2xl text-white">
+            <FaClipboardList />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800">Welcome back</h1>
+          <p className="text-sm text-gray-500">Log in to see your todos</p>
+        </div>
 
-        {error} && <p style={{color:"red"}}>{error}</p>
+        {error && (
+          <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">{error}</div>
+        )}
 
-        <form onSubmit={handleSubmit}>
-            <input 
-            type="email"
-            placeholder="Email"
-            value={email} 
-            onChange={(e)=> setEmail(e.target.value)}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="relative">
+            <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 text-gray-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
             />
+          </div>
 
-            <input 
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e)=> setPassword(e.target.value)}
-             />
+          <div className="relative">
+            <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-10 text-gray-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((show) => !show)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </button>
+          </div>
 
-             <button type="submit" disabled={loading}>
-                {loading ? "Loginng in..." : "Login"}</button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 py-2.5 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
         </form>
 
-        <p>Don't have an account? <Link to="/signup">Signup</Link></p>
+        <p className="mt-6 text-center text-sm text-gray-600">
+          Don't have an account?{" "}
+          <Link to="/signup" className="font-semibold text-purple-600 hover:underline">
+            Signup
+          </Link>
+        </p>
+      </div>
     </div>
   );
 };
 
-export default LoginPage
+export default LoginPage;

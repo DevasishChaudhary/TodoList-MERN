@@ -11,7 +11,7 @@ function App() {
   return (
     <>
 
-    //BrowserRouter- enables routing in the app
+    {/* BrowserRouter- enables routing in the app */}
     <BrowserRouter>
 
     {/* {AuthProvider wraps everything so all pages can access auth state} */}

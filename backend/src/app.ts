@@ -11,7 +11,9 @@ const app: Application= express(); // creates the Express Application
 //You use app.use() specifically when you want to register middleware in Express.js.
 //The key understanding is:
 //app.use() = “Run this function before routes or requests continue.”
-app.use(cors()); //enables cross-origin requests from the frotend
+app.use(cors({
+  origin: process.env.FRONTEND_URL, // allow frontend to communicate with backend
+})); //enables cross-origin requests from the frotend
 app.use(express.json()); //allows backend to read JSON from the request body
 
 // // Test Route
