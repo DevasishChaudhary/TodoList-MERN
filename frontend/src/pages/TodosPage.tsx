@@ -14,6 +14,7 @@ import { useAuth } from "../context/AuthContext";
 import { getTodos, createTodo, updateTodo, deleteTodo } from "../services/todo.service";
 import type { ITodo } from "../types";
 
+
 type Filter = "all" | "active" | "completed";
 
 const TodosPage = () => {

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 // import {authService} from "../services/auth.service"; //service (we create next)  // for using class in services
-import {Ssignup, Slogin} from "../services/auth.service"; //service (we create next)
+import {Ssignup, Slogin, SgetMe } from "../services/auth.service"; //service (we create next)
 //SIGNUP CONTROLLER
 export const signup = async (req: Request, res: Response): Promise<void>=>{
     try{
@@ -40,6 +40,24 @@ export const login= async (req: Request, res: Response): Promise<void>=>{
             message: error.message,
         });
     }
+};
+
+// GET ME CONTROLLER
+export const getMe = async (req: Request, res: Response): Promise<void> => {
+  try {
+    // userId comes from the protect middleware (verified token)
+    const userId = req.user!.userId;
+
+    const user = await SgetMe(userId);
+
+    res.status(200).json({
+      success: true,
+      message: "User fetched successfully",
+      data: { user },   // the frontend reads it as response.data.user
+    });
+  } catch (error: any) {
+    res.status(404).json({ success: false, message: error.message });
+  }
 };
 
 

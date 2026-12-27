@@ -1,16 +1,15 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type{ IUser } from "../types";
-import { logout as logoutService } from "../services/auth.service";
+import { getMe, logout as logoutService } from "../services/auth.service";
 
 interface IAuthContext {
     //Data
     user: IUser | null; //logged in user or null
-    token: string | null; //JWT token or null
     isAuthenticated: boolean; // is user logged in
+    loading: boolean; //true while the backend checks the token
 
     //Action
     setUser: (user: IUser | null)=>void; //update user
-    setToken: (token : string | null)=>void; //pdte token
     logout: ()=> void; // logout function
 }
 
@@ -21,29 +20,43 @@ const AuthCotext = createContext<IAuthContext | null>(null);
 // wraps entire app so all components can access auth statet
 export const AuthProvider= ({children}: {children: React.ReactNode})=>{
     const [user, setUser]= useState<IUser | null>(null);
-    const [token, setToken]= useState<string | null>(null);
+    const [loading, setLoading]= useState(true);
     
-    //check if token exists in localStorage when app loads
+    // verify the token with the backend when the app loads
     useEffect(()=>{
-        const storedToken= localStorage.getItem("token");
-        if(storedToken){
-            setToken(storedToken); //restore token from localStorage
-        }
+        const checkAuth = async () => {
+      // no token stored: nothing to verify
+      if (!localStorage.getItem("token")) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const result = await getMe();       // backend verifies the token
+        setUser(result.data.user);          // valid: we know who it is
+      } catch (error) {
+        logoutService();                    // fake or expired: remove the token
+        setUser(null);
+      } finally {
+         setLoading(false);
+      }
+    };
+
+    checkAuth();
+        
     }, []);
 
-    // is user logged in?
-    const isAuthenticated= !!token; //true if token exists, false if not
-    // const isAuthentocated= token !== null; //this also can be used
+      // logged in only if the BACKEND gave us a user
+    const isAuthenticated= user !==null; 
 
     //logout function
     const logout=()=>{
         logoutService(); //remove the token from the local storage
         setUser(null); //clears user from the state
-        setToken(null); //clears token from the state
     };
 
     return(
-        <AuthCotext.Provider value={{user, token, isAuthenticated, setUser, setToken, logout}}>
+        <AuthCotext.Provider value={{user, isAuthenticated, loading, setUser, logout}}>
             {children}
         </AuthCotext.Provider>
     );

@@ -19,4 +19,17 @@ axiosInstance.interceptors.request.use((config)=>{
     return config;
 });
 
+// RESPONSE INTERCEPTOR
+// a 401 on a protected request means the token is invalid or expired
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default axiosInstance; //export the axios instance to be used in other parts of the project

@@ -79,7 +79,7 @@
 //Function 
 import {User} from "../models/User.model";
 import jwt from "jsonwebtoken";
-import {ISignupBody, ILoginBody} from "../types/auth.types";
+import {ISignupBody, ILoginBody, IUserInfo} from "../types/auth.types";
 
 //HELPER FUNCTION - To generate jwt token
 //only used inside this file, so not exported
@@ -145,4 +145,23 @@ export const Slogin= async (data: ILoginBody)=>{
             email:user.email,
         },
     };
+};
+
+// GET ME
+// returns the logged in user's info
+// userId comes from the verified token, never from the request body
+// ─────────────────────────────────────────────────────
+export const SgetMe = async (userId: string): Promise<IUserInfo> => {
+  // 1. find the user; select() loads only these fields (the password hash is never loaded)
+  const user = await User.findById(userId).select("name email");
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  // 2. return plain user info
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+  };
 };

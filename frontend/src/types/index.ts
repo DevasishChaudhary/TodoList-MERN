@@ -49,3 +49,11 @@ export interface ITodoResponse {
     message: string;
     data: ITodo | ITodo[]
 }
+
+export interface IMeResponse {
+  success: boolean;
+  message: string;
+  data: {
+    user: IUser;
+  };
+}

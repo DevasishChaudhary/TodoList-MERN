@@ -1,5 +1,5 @@
 import axiosInstance from "./axios.config"; //our custom axios instance with base URL and token interceptor
-import type { ISignupData, ILoginData, IAuthResponse } from "../types"; //TypeScript types for signup, login and auth response
+import type { ISignupData, ILoginData, IAuthResponse, IMeResponse } from "../types"; //TypeScript types for signup, login and auth response
 
 //SIGNUP
 //sends signup data to backend and returns the response
@@ -33,3 +33,11 @@ export const login=async (loginData: ILoginData): Promise<IAuthResponse>=>{
 export const logout= (): void=>{
     localStorage.removeItem("token");
 }
+
+// GET ME
+// asks the backend who the logged in user is
+// the token is attached automatically by the axios interceptor
+export const getMe = async (): Promise<IMeResponse> => {
+  const response = await axiosInstance.get<IMeResponse>("/auth/me");
+  return response.data;
+};

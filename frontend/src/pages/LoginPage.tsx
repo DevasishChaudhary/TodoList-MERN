@@ -5,7 +5,7 @@ import { login } from "../services/auth.service";
 import { useAuth } from "../context/AuthContext";
 
 const LoginPage = () => {
-  const { setUser, setToken } = useAuth(); //get setUser and setToken from context
+  const { setUser } = useAuth(); //get setUser and setToken from context
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -22,7 +22,6 @@ const LoginPage = () => {
     try {
       const response = await login({ email, password }); //call service
       setUser(response.data.user); // store user in contetxt
-      setToken(response.data.token); // store token in contetxt
       navigate("/todos");  //redirect to todos page
     } catch (error: any) {
       setError(error.response?.data?.message || "Login failed");

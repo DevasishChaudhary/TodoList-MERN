@@ -29,3 +29,9 @@ export interface IJwtPayload {
     email: string;
 }
 
+// shape of the user info we send back to the frontend
+export interface IUserInfo {
+  id: string;
+  name: string;
+  email: string;
+}

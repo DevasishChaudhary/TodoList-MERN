@@ -5,7 +5,7 @@ import { signup } from "../services/auth.service";
 import { useAuth } from "../context/AuthContext";
 
 const SignupPage = () => {
-  const { setUser, setToken } = useAuth(); //get setUser and setToken from context
+  const { setUser } = useAuth(); //get setUser and setToken from context
   const navigate = useNavigate(); // for redirecting after signup
   
   //form state
@@ -24,7 +24,6 @@ const SignupPage = () => {
     try {
       const response = await signup({ name, email, password }); //call service
       setUser(response.data.user); //store user in context
-      setToken(response.data.token); //store token in context
       navigate("/todos");  //redirect to todos page
     } catch (error: any) {
       setError(error.response?.data?.message || "Signup failed");

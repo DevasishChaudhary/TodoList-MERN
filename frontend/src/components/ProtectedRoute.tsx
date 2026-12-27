@@ -7,8 +7,13 @@ import { useAuth } from "../context/AuthContext"
 //id logged in -> show the page
 const ProtectedRoute = ({children}: {children : React.ReactNode}) => {
     
-    const { isAuthenticated }= useAuth(); //check if user is logged in
+    const { isAuthenticated, loading }= useAuth(); //check if user is logged in
 
+      // wait for the backend check, or every refresh would flash a redirect to /login
+  if (loading) {
+    return <p className="p-6 text-center text-gray-600">Loading...</p>;
+  }
+  
     if(!isAuthenticated){
         return <Navigate to="/login" replace/>; //redirect to login
     }
