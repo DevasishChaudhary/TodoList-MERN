@@ -117,116 +117,131 @@ const TodosPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 px-4 py-8">
-      <div className="mx-auto max-w-xl">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 px-4 py-8 sm:py-14">
+      <div className="mx-auto max-w-2xl">
         {/* Header */}
-        <div className="mb-6 flex items-center justify-between text-white">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-600 text-lg font-bold">
+        <div className="mb-6 flex items-center justify-between gap-4 text-white">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg font-bold ring-1 ring-white/25">
               {user?.name?.charAt(0).toUpperCase()}
             </div>
-            <div>
-              <p className="text-sm text-gray-300">Welcome back</p>
-              <h1 className="text-lg font-bold">{user?.name}</h1>
+            <div className="min-w-0">
+              <p className="text-sm text-purple-200">Welcome back</p>
+              <p className="truncate text-lg font-bold">{user?.name}</p>
             </div>
           </div>
           <button
             onClick={logout}
-            className="flex items-center gap-2 rounded-lg bg-red-600 px-3 py-2 text-sm hover:bg-red-700"
+            className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm bg-red-600 text-white transition hover:bg-red-700"
           >
             <FaSignOutAlt /> Logout
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white p-6 shadow-2xl">
-          {/* Title + progress */}
-          <div className="mb-4 flex items-center gap-2 text-gray-800">
-            <FaClipboardList className="text-purple-600" />
-            <h2 className="text-xl font-bold">My Todos</h2>
-            <span className="ml-auto text-sm text-gray-500">
-              {completedCount} of {todos.length} done
-            </span>
-          </div>
+        <div className="overflow-hidden rounded-2xl bg-purple-100 shadow-2xl">
+          <div className="p-5 pb-4 sm:p-8 sm:pb-5">
+            {/* Title + progress */}
+            <div className="mb-4 flex items-end justify-between gap-4">
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight text-gray-900">My Todos</h1>
+                <p className="mt-1 text-sm text-gray-600">
+                  {completedCount} of {todos.length} done
+                </p>
+              </div>
+              <span className="text-3xl font-bold tabular-nums text-purple-600">{progress}%</span>
+            </div>
 
-          <div className="mb-5 h-2 overflow-hidden rounded-full bg-gray-200">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-purple-600 to-blue-600 transition-all"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+            <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-purple-200">
+              <div
+                className="h-full rounded-full bg-purple-600 transition-all duration-500"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
 
-          {error && (
-            <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">{error}</div>
-          )}
+            {error && (
+              <div role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </div>
+            )}
 
-          {/* Add todo */}
-          <form onSubmit={handleCreate} className="mb-5 flex gap-2">
-            <input
-              type="text"
-              placeholder="What needs to be done?"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="flex-1 rounded-lg border border-gray-300 px-3 py-2.5 text-gray-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 px-4 font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+            {/* Add todo */}
+            <form
+              onSubmit={handleCreate}
+              className="mb-5 flex gap-2 rounded-xl border border-purple-200 bg-white p-1.5 transition focus-within:border-purple-500 focus-within:ring-4 focus-within:ring-purple-300/50"
             >
-              <FaPlus /> {loading ? "Adding..." : "Add"}
-            </button>
-          </form>
-
-          {/* Filter tabs */}
-          <div className="mb-4 flex gap-2">
-            {tabs.map((tab) => (
+              <input
+                type="text"
+                placeholder="What needs to be done?"
+                aria-label="New todo"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="min-w-0 flex-1 bg-transparent px-3 py-2 text-gray-900 outline-none placeholder:text-gray-500"
+              />
               <button
-                key={tab.key}
-                onClick={() => setFilter(tab.key)}
-                className={`rounded-full px-4 py-1 text-sm transition ${
-                  filter === tab.key
-                    ? "bg-purple-600 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
+                type="submit"
+                disabled={loading}
+                className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-purple-600 px-4 font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {tab.label} ({tab.count})
+                <FaPlus className="text-sm" /> {loading ? "Adding..." : "Add"}
               </button>
-            ))}
+            </form>
+
+            {/* Filter tabs */}
+            <div className="flex gap-1 rounded-xl bg-purple-200/70 p-1">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setFilter(tab.key)}
+                  aria-pressed={filter === tab.key}
+                  className={`flex-1 cursor-pointer rounded-lg px-2 py-1.5 text-sm font-medium transition ${
+                    filter === tab.key
+                      ? "bg-purple-600 text-white shadow-sm"
+                      : "text-gray-700 hover:text-gray-900"
+                  }`}
+                >
+                  {tab.label} <span className="tabular-nums opacity-80">{tab.count}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* List */}
           {visibleTodos.length === 0 ? (
-            <p className="py-8 text-center text-gray-500">
-              {todos.length === 0 ? "No todos yet. Add your first one above!" : "Nothing here."}
-            </p>
+            <div className="border-t border-purple-200 px-6 py-12 text-center text-gray-600">
+              <FaClipboardList className="mx-auto mb-3 text-4xl text-purple-400" />
+              <p>{todos.length === 0 ? "No todos yet. Add your first one above!" : "Nothing here."}</p>
+            </div>
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-purple-200 border-t border-purple-200">
               {visibleTodos.map((todo) => (
                 <li
                   key={todo._id}
-                  className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 transition hover:border-purple-300"
+                  className="flex min-h-16 items-center gap-2 px-3 py-2 transition-colors hover:bg-purple-50 sm:px-6"
                 >
                   {editId === todo._id ? (
                     // EDIT MODE
                     <>
                       <input
                         type="text"
+                        aria-label="Edit todo"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
                         autoFocus
-                        className="flex-1 rounded-md border border-gray-300 px-2 py-1 text-gray-800 outline-none focus:border-purple-500"
+                        className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 outline-none focus:border-purple-500 focus:ring-4 focus:ring-purple-300/50"
                       />
                       <button
                         onClick={() => handleUpdate(todo)}
-                        className="text-green-600 hover:text-green-700"
+                        className="cursor-pointer rounded-lg p-2.5 text-green-700 transition hover:bg-green-100 hover:text-green-800"
                         title="Save"
+                        aria-label="Save"
                       >
                         <FaCheck />
                       </button>
                       <button
                         onClick={() => setEditId(null)}
-                        className="text-gray-500 hover:text-gray-700"
+                        className="cursor-pointer rounded-lg p-2.5 text-gray-600 transition hover:bg-purple-200 hover:text-gray-700"
                         title="Cancel"
+                        aria-label="Cancel"
                       >
                         <FaTimes />
                       </button>
@@ -236,19 +251,16 @@ const TodosPage = () => {
                     <>
                       <button
                         onClick={() => handleToggle(todo)}
-                        className="text-xl"
+                        className="cursor-pointer rounded-full p-2 text-2xl text-gray-500 transition hover:text-purple-600"
                         title={todo.completed ? "Mark as not done" : "Mark as done"}
+                        aria-label={`${todo.completed ? "Mark as not done" : "Mark as done"}: ${todo.title}`}
                       >
-                        {todo.completed ? (
-                          <FaCheckCircle className="text-green-500" />
-                        ) : (
-                          <FaRegCircle className="text-gray-400" />
-                        )}
+                        {todo.completed ? <FaCheckCircle className="text-purple-600" /> : <FaRegCircle />}
                       </button>
 
                       <span
-                        className={`flex-1 ${
-                          todo.completed ? "text-gray-400 line-through" : "text-gray-800"
+                        className={`min-w-0 flex-1 break-words ${
+                          todo.completed ? "text-gray-600 line-through" : "text-gray-900"
                         }`}
                       >
                         {todo.title}
@@ -259,15 +271,17 @@ const TodosPage = () => {
                           setEditId(todo._id);
                           setEditTitle(todo.title);
                         }}
-                        className="text-blue-500 hover:text-blue-700"
+                        className="cursor-pointer rounded-lg p-2.5 text-gray-500 transition hover:bg-purple-200 hover:text-purple-700"
                         title="Edit"
+                        aria-label={`Edit: ${todo.title}`}
                       >
                         <FaEdit />
                       </button>
                       <button
                         onClick={() => handleDelete(todo._id)}
-                        className="text-red-500 hover:text-red-700"
+                        className="cursor-pointer rounded-lg p-2.5 text-gray-500 transition hover:bg-red-100 hover:text-red-600"
                         title="Delete"
+                        aria-label={`Delete: ${todo.title}`}
                       >
                         <FaTrash />
                       </button>
